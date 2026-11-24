@@ -13,10 +13,16 @@
       "slot": "2026-11-20",
       "buffer_post_id": "6b0032613d025b9e58aa154a",
       "sent_at": "2026-11-20T12:43:40.168586+01:00"
+    },
+    "002_cattiva_anno_oltre_15_gradi": {
+      "status": "reserved",
+      "reserved_at": "2026-11-24T12:59:31.484954+01:00",
+      "slot": "2026-11-24"
     }
   },
   "slots": {
     "2026-11-19": "001_buona_terapia_genetica_cps1",
-    "2026-11-20": "001_buona_terapia_genetica_cps1_ripubblica"
+    "2026-11-20": "001_buona_terapia_genetica_cps1_ripubblica",
+    "2026-11-24": "002_cattiva_anno_oltre_15_gradi"
   }
 }
