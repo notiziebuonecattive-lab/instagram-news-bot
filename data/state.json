@@ -15,9 +15,11 @@
       "sent_at": "2026-11-20T12:43:40.168586+01:00"
     },
     "002_cattiva_anno_oltre_15_gradi": {
-      "status": "reserved",
+      "status": "sent_to_buffer",
       "reserved_at": "2026-11-24T12:59:31.484954+01:00",
-      "slot": "2026-11-24"
+      "slot": "2026-11-24",
+      "buffer_post_id": "6b057c27422b57d96552ef61",
+      "sent_at": "2026-11-24T12:59:45.646509+01:00"
     }
   },
   "slots": {
