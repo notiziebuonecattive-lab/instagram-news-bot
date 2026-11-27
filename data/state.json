@@ -22,9 +22,11 @@
       "sent_at": "2026-11-24T12:59:45.646509+01:00"
     },
     "003_curiosita_manoscritto_voynich": {
-      "status": "reserved",
+      "status": "sent_to_buffer",
       "reserved_at": "2026-11-27T12:59:07.049017+01:00",
-      "slot": "2026-11-27"
+      "slot": "2026-11-27",
+      "buffer_post_id": "6b09708e658222306c0ce359",
+      "sent_at": "2026-11-27T12:59:21.095914+01:00"
     }
   },
   "slots": {
