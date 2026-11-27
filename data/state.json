@@ -20,11 +20,17 @@
       "slot": "2026-11-24",
       "buffer_post_id": "6b057c27422b57d96552ef61",
       "sent_at": "2026-11-24T12:59:45.646509+01:00"
+    },
+    "003_curiosita_manoscritto_voynich": {
+      "status": "reserved",
+      "reserved_at": "2026-11-27T12:59:07.049017+01:00",
+      "slot": "2026-11-27"
     }
   },
   "slots": {
     "2026-11-19": "001_buona_terapia_genetica_cps1",
     "2026-11-20": "001_buona_terapia_genetica_cps1_ripubblica",
-    "2026-11-24": "002_cattiva_anno_oltre_15_gradi"
+    "2026-11-24": "002_cattiva_anno_oltre_15_gradi",
+    "2026-11-27": "003_curiosita_manoscritto_voynich"
   }
 }
