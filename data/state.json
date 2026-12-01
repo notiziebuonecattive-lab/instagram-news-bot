@@ -27,12 +27,18 @@
       "slot": "2026-11-27",
       "buffer_post_id": "6b09708e658222306c0ce359",
       "sent_at": "2026-11-27T12:59:21.095914+01:00"
+    },
+    "004_buona_crispr_casgevy": {
+      "status": "reserved",
+      "reserved_at": "2026-12-01T14:13:28.779102+01:00",
+      "slot": "2026-12-01"
     }
   },
   "slots": {
     "2026-11-19": "001_buona_terapia_genetica_cps1",
     "2026-11-20": "001_buona_terapia_genetica_cps1_ripubblica",
     "2026-11-24": "002_cattiva_anno_oltre_15_gradi",
-    "2026-11-27": "003_curiosita_manoscritto_voynich"
+    "2026-11-27": "003_curiosita_manoscritto_voynich",
+    "2026-12-01": "004_buona_crispr_casgevy"
   }
 }
