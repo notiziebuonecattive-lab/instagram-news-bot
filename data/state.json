@@ -34,6 +34,11 @@
       "slot": "2026-12-01",
       "buffer_post_id": "6b0ec7fc992c15c8afd0d1a2",
       "sent_at": "2026-12-01T14:13:42.536277+01:00"
+    },
+    "005_cattiva_sbiancamento_coralli": {
+      "status": "reserved",
+      "reserved_at": "2026-12-04T13:06:37.032414+01:00",
+      "slot": "2026-12-04"
     }
   },
   "slots": {
@@ -41,6 +46,7 @@
     "2026-11-20": "001_buona_terapia_genetica_cps1_ripubblica",
     "2026-11-24": "002_cattiva_anno_oltre_15_gradi",
     "2026-11-27": "003_curiosita_manoscritto_voynich",
-    "2026-12-01": "004_buona_crispr_casgevy"
+    "2026-12-01": "004_buona_crispr_casgevy",
+    "2026-12-04": "005_cattiva_sbiancamento_coralli"
   }
 }
