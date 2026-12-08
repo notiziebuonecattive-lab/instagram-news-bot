@@ -41,6 +41,11 @@
       "slot": "2026-12-04",
       "buffer_post_id": "6b12acd17c1731ef54a1b69c",
       "sent_at": "2026-12-04T13:06:51.491056+01:00"
+    },
+    "006_curiosita_meccanismo_anticitera": {
+      "status": "reserved",
+      "reserved_at": "2026-12-08T13:06:16.740515+01:00",
+      "slot": "2026-12-08"
     }
   },
   "slots": {
@@ -49,6 +54,7 @@
     "2026-11-24": "002_cattiva_anno_oltre_15_gradi",
     "2026-11-27": "003_curiosita_manoscritto_voynich",
     "2026-12-01": "004_buona_crispr_casgevy",
-    "2026-12-04": "005_cattiva_sbiancamento_coralli"
+    "2026-12-04": "005_cattiva_sbiancamento_coralli",
+    "2026-12-08": "006_curiosita_meccanismo_anticitera"
   }
 }
