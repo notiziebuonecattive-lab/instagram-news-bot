@@ -43,9 +43,11 @@
       "sent_at": "2026-12-04T13:06:51.491056+01:00"
     },
     "006_curiosita_meccanismo_anticitera": {
-      "status": "reserved",
+      "status": "sent_to_buffer",
       "reserved_at": "2026-12-08T13:06:16.740515+01:00",
-      "slot": "2026-12-08"
+      "slot": "2026-12-08",
+      "buffer_post_id": "6b17f2bc9ed02a6a600ff868",
+      "sent_at": "2026-12-08T13:06:31.015697+01:00"
     }
   },
   "slots": {
