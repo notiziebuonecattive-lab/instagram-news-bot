@@ -57,9 +57,11 @@
       "sent_at": "2026-12-11T13:29:30.523174+01:00"
     },
     "008_cattiva_ghiaccio_artico": {
-      "status": "reserved",
+      "status": "sent_to_buffer",
       "reserved_at": "2026-12-15T13:33:11.316174+01:00",
-      "slot": "2026-12-15"
+      "slot": "2026-12-15",
+      "buffer_post_id": "6b21338b2ac76484216082ab",
+      "sent_at": "2026-12-15T13:33:25.353313+01:00"
     }
   },
   "slots": {
