@@ -55,6 +55,11 @@
       "slot": "2026-12-11",
       "buffer_post_id": "6b1beca03cb2c55640dbde35",
       "sent_at": "2026-12-11T13:29:30.523174+01:00"
+    },
+    "008_cattiva_ghiaccio_artico": {
+      "status": "reserved",
+      "reserved_at": "2026-12-15T13:33:11.316174+01:00",
+      "slot": "2026-12-15"
     }
   },
   "slots": {
@@ -65,6 +70,7 @@
     "2026-12-01": "004_buona_crispr_casgevy",
     "2026-12-04": "005_cattiva_sbiancamento_coralli",
     "2026-12-08": "006_curiosita_meccanismo_anticitera",
-    "2026-12-11": "007_buona_recupero_ozono"
+    "2026-12-11": "007_buona_recupero_ozono",
+    "2026-12-15": "008_cattiva_ghiaccio_artico"
   }
 }
