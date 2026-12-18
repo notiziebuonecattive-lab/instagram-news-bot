@@ -62,6 +62,11 @@
       "slot": "2026-12-15",
       "buffer_post_id": "6b21338b2ac76484216082ab",
       "sent_at": "2026-12-15T13:33:25.353313+01:00"
+    },
+    "009_curiosita_passo_dyatlov": {
+      "status": "reserved",
+      "reserved_at": "2026-12-18T12:40:51.962508+01:00",
+      "slot": "2026-12-18"
     }
   },
   "slots": {
@@ -73,6 +78,7 @@
     "2026-12-04": "005_cattiva_sbiancamento_coralli",
     "2026-12-08": "006_curiosita_meccanismo_anticitera",
     "2026-12-11": "007_buona_recupero_ozono",
-    "2026-12-15": "008_cattiva_ghiaccio_artico"
+    "2026-12-15": "008_cattiva_ghiaccio_artico",
+    "2026-12-18": "009_curiosita_passo_dyatlov"
   }
 }
