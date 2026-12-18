@@ -64,9 +64,11 @@
       "sent_at": "2026-12-15T13:33:25.353313+01:00"
     },
     "009_curiosita_passo_dyatlov": {
-      "status": "reserved",
+      "status": "sent_to_buffer",
       "reserved_at": "2026-12-18T12:40:51.962508+01:00",
-      "slot": "2026-12-18"
+      "slot": "2026-12-18",
+      "buffer_post_id": "6b251bc7897aab219c56367f",
+      "sent_at": "2026-12-18T12:41:05.908603+01:00"
     }
   },
   "slots": {
