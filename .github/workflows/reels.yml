@@ -1,0 +1,184 @@
+name: Instagram Reel - dicembre 2026
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 18 21,24,28 12 *'
+      timezone: Europe/Rome
+permissions:
+  contents: write
+concurrency:
+  group: instagram-news-publisher
+  cancel-in-progress: false
+jobs:
+  reels:
+    if: github.ref == 'refs/heads/main' && github.repository == 'notiziebuonecattive-lab/instagram-news-bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Configure git
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Render three MP4 files (manual only, no publishing)
+        if: github.event_name == 'workflow_dispatch' && hashFiles('reels/2026-12-21/reel.mp4') == ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pil python3-numpy fonts-dejavu-core
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image,ImageDraw,ImageFont
+          import numpy as np, math, subprocess, wave, random, json
+          from pathlib import Path
+          from functools import lru_cache
+          
+          stories = [
+          ("2026-12-21","009_curiosita_passo_dyatlov","MISTERI","#58dcff",
+          ["Perché una valanga|potrebbe tardare ore?", "Passo Dyatlov, 1959.|Una tenda nella neve.", "Per montarla, il gruppo|tagliò il pendio.", "Nel modello, il vento|accumula neve a monte.", "Un lastrone poteva|staccarsi anche ore dopo.", "Una simulazione del 2021|spiega il possibile ritardo.", "È un’ipotesi. La dinamica|resta in parte incerta."],
+          "Come può una valanga arrivare ore dopo il taglio del pendio? Al passo Dyatlov il vento potrebbe aver continuato a caricare il lastrone di neve. Il modello di Gaume e Puzrin mostra uno scenario plausibile. La sequenza completa degli eventi resta incerta.\n\nFonte • Communications Earth & Environment (2021), DOI 10.1038/s43247-020-00081-8. Ricostruzione illustrativa.\n\n#Dyatlov #Valanghe #Fisica #MontiUrali"),
+          ("2026-12-24","007_buona_recupero_ozono","NOTIZIE BUONE","#75ffca",
+          ["Se l’ozono si riprende,|perché un buco così grande?", "Antartide, 2025.|Tra i più piccoli in decenni.", "Un anno dopo arriva|a 27,44 milioni di km².", "Il terzo più esteso|nei dati CAMS dal 1979.", "Le condizioni atmosferiche|cambiano ogni anno.", "Il recupero dell’ozono|si misura in decenni.", "E sul lungo periodo?|Il recupero continua."],
+          "Il buco dell’ozono si è chiuso per la stagione il 5 dicembre 2026. Anche un anno con un picco eccezionale può rientrare nella lenta ripresa dello strato di ozono dopo il Protocollo di Montréal.\n\nFonte • Organizzazione meteorologica mondiale, Unusually large 2026 Antarctic ozone hole closes, 14 dicembre 2026. Dati CAMS. Grafica illustrativa.\n\n#Ozono #Antartide #Atmosfera #ProtocolloDiMontreal"),
+          ("2026-12-28","008_cattiva_ghiaccio_artico","NOTIZIE CATTIVE","#ff857e",
+          ["Il ghiaccio artico cresce.|Come può essere un record|negativo?", "In autunno il mare|ricomincia a gelare.", "A marzo il ghiaccio|raggiunge il massimo.", "Ora confronta quel picco|con gli inverni passati.", "2025 e 2026 sono|praticamente alla pari.", "I due picchi più bassi|in 48 anni di misure.", "Il ghiaccio ricresce.|Ma copre meno mare."],
+          "Per capire cosa succede al ghiaccio marino artico, confronta marzo con marzo. Nel 2025 e nel 2026 i massimi invernali hanno segnato un minimo statistico a pari merito nella serie satellitare. Qui parliamo di estensione, non di spessore.\n\nFonte • National Snow and Ice Data Center, Arctic sea ice record low maximum strikes again (2026). Illustrazioni schematiche.\n\n#Artico #GhiaccioMarino #Clima #Oceani")]
+          @lru_cache(None)
+          def font(size):
+              return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',size)
+          def audio(k):
+              t=np.arange(48000*21)/48000
+              y=np.zeros_like(t)
+              for i in range(28):
+                  x=t[:96000]
+                  n=([0,7,12,15,7,10,3,7],[0,4,7,14,12,7,4,7],[0,3,10,7,12,10,7,3])[k][i%8]
+                  f=[146.83,196,164.81][k]*2**(n/12)
+                  a=np.sin(2*np.pi*f*x)+.22*np.sin(4*np.pi*f*x)
+                  if i%2==0:a+=.7*np.sin(np.pi*f*x)
+                  a*=.16*np.minimum(x*18,1)*np.exp(-2*x)
+                  j=36000*i
+                  y[j:j+len(x)]+=a[:len(y)-j]
+              with wave.open('/tmp/music.wav','wb') as w:
+                  w.setparams((1,2,48000,0,'NONE',''))
+                  w.writeframes((y*np.clip(21-t,0,1)*32000).astype('<i2').tobytes())
+          for k,(day,source,label,color,lines,caption) in enumerate(stories):
+              out=Path('reels')/day
+              out.mkdir(parents=True,exist_ok=True)
+              (out/'caption.txt').write_text(caption)
+              audio(k)
+              cover=Image.open('posts/queue/'+source+'/01.png').convert('RGB').crop((0,0,1080,620))
+              base=Image.new('RGB',(1080,1920))
+              draw=ImageDraw.Draw(base)
+              for y in range(1920):
+                  draw.line((0,y,1080,y),fill=tuple(int(c*(1-0.8*abs(1150-y)/1200)) for c in [(12,42,68),(5,57,51),(64,19,33)][k]))
+              rng=random.Random(67)
+              dots=[(rng.randrange(1080),rng.randrange(620),rng.randrange(2,7)) for _ in range(80)]
+              cmd='ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i /tmp/music.wav -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart'.split()
+              proc=subprocess.Popen(cmd+[str(out/'reel.mp4')],stdin=subprocess.PIPE)
+              for frame in range(630):
+                  i,r=divmod(frame,90)
+                  t=frame/30
+                  im=base.copy()
+                  d=ImageDraw.Draw(im)
+                  z=1.04+.095*(1-math.cos(t*math.pi/3))
+                  art=cover.resize((int(1080*z),int(620*z)),Image.Resampling.BILINEAR)
+                  x=(art.width-1080)//2
+                  y=(art.height-620)//2
+                  art=art.crop((x,y,x+1080,y+620))
+                  a=ImageDraw.Draw(art,'RGBA')
+                  for u,v,h in dots:
+                      px=(u+t*(45 if k==0 else 6)*h)%1080
+                      py=(v+t*(24 if k==0 else -3)*h)%620
+                      if k==0:a.line((px,py,px+h*2,py+h),fill=(255,255,255,180),width=2)
+                      elif k==1 and py<180:a.ellipse((px,py,px+3,py+3),fill=(255,255,255,150))
+                      elif k==2:a.line((px,py,px+h*2,py),fill=(255,255,255,90),width=2)
+                  im.paste(art,(0,295))
+                  d.rectangle((0,911,1080,918),fill=color)
+                  d.rounded_rectangle((78,864,495,945),40,fill=color)
+                  d.text((286,905),label,fill='#06172a',font=font(31),anchor='mm')
+                  d.text((78,238),'@notiziebuonecattive',font=font(34),fill='white')
+                  rows=lines[i].split('|')
+                  size=next(m for m in range(84,34,-1) if max(font(m).getlength(s) for s in rows)<872)
+                  for j,s in enumerate(rows):
+                      d.text((78,1040+j*(size+20)+int(32*max(0,1-r/10)**2)),s,font=font(size),fill=color if j==len(rows)-1 else 'white',anchor='lt')
+                  for j in range(7):
+                      left=78+j*124
+                      d.rounded_rectangle((left,1400,left+111,1409),4,fill='#647485')
+                      if j<=i:d.rounded_rectangle((left,1400,left+int(111*(1 if j<i else r/89)),1409),4,fill=color)
+                  d.text((78,1460),['Gaume e Puzrin  /  2021','OMM  /  14 dicembre 2026','NSIDC  /  2026'][k],font=font(31),fill='white')
+                  if frame==30:im.save(out/'cover.jpg',quality=94)
+                  proc.stdin.write(im.tobytes())
+              proc.stdin.close()
+              assert proc.wait()==0
+          PY
+          for video in reels/2026-12-*/reel.mp4; do
+            ffprobe -v error -show_entries stream=codec_name,width,height,duration "$video"
+          done
+          git add reels/2026-12-{21,24,28}
+          git commit -m 'Prepare three faceless science Reels and captions'
+          git push origin HEAD:main
+      - name: Check Buffer channel (manual) or send one dated Reel (schedule only)
+        env:
+          ALLOW_PUBLISH: ${{ vars.ALLOW_PUBLISH }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+        run: |
+          python3 - <<'PY'
+          import os,json,subprocess,hashlib,urllib.request
+          from pathlib import Path
+          from bot.publisher import _channel,_graphql,local_now
+          env=os.environ
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True).strip()
+          def record(path,message):
+              git('add',str(path))
+              git('commit','-m',message)
+              git('push','origin','HEAD:main')
+          def target():
+              token=env['BUFFER_API_KEY']
+              channel=_channel(token)
+              info=_graphql('query { channel(input: {id: '+json.dumps(channel)+'}) {id name service} }',token)['channel']
+              if info['service'].lower()!='instagram' or info['name'].lower().strip().lstrip('@')!='notiziebuonecattive':
+                  raise SystemExit('Verifica il nome del canale Instagram in Buffer')
+              print('Buffer conferma @notiziebuonecattive')
+              return token,channel
+          if env['GITHUB_EVENT_NAME']=='workflow_dispatch':
+              target()
+              raise SystemExit(0)
+          if env['GITHUB_EVENT_NAME']!='schedule' or env.get('ALLOW_PUBLISH')!='true' or env['GITHUB_RUN_ATTEMPT']!='1':
+              raise SystemExit(0)
+          now=local_now()
+          day=str(now.date())
+          if day not in ('2026-12-21','2026-12-24','2026-12-28') or now.hour<18:
+              raise SystemExit(0)
+          folder=Path('reels')/day
+          state=Path('data/reels.json')
+          ledger=json.loads(state.read_text()) if state.exists() else {}
+          if day in ledger or any(v['status']!='sent_to_buffer' for v in ledger.values()):
+              raise SystemExit('Reel già prenotato o invio da verificare')
+          video=folder/'reel.mp4'
+          caption=(folder/'caption.txt').read_text().strip()
+          digest=hashlib.sha256(video.read_bytes()).hexdigest()
+          if not 0<len(caption)<=2200 or any(v['sha256']==digest for v in ledger.values()):
+              raise SystemExit('Controlla contenuto o duplicato')
+          url='https://raw.githubusercontent.com/'+env['GITHUB_REPOSITORY']+'/'+git('rev-parse','HEAD')+'/'+str(video)
+          with urllib.request.urlopen(url,timeout=45) as f:
+              if hashlib.sha256(f.read(26000000)).hexdigest()!=digest:
+                  raise SystemExit('Video pubblico diverso')
+          token,channel=target()
+          query=('mutation { createPost(input: {text: '+json.dumps(caption)+' channelId: '+json.dumps(channel)+
+                 ' schedulingType: automatic mode: shareNow metadata: {instagram: {type: reel shouldShareToFeed: true}} '+
+                 'assets: [{video: {url: '+json.dumps(url)+' metadata: {thumbnailOffset: 1000}}}]}) '+
+                 '{ ... on PostActionSuccess { post { id } } ... on MutationError { message } } }')
+          ledger[day]=dict(status='reserved',sha256=digest,reserved_at=now.isoformat())
+          def save(message):
+              state.write_text(json.dumps(ledger,indent=2)+'\n')
+              record(state,message+' '+day)
+          save('Reserve Reel')
+          result=_graphql(query,token)['createPost']
+          post_id=(result.get('post') or {}).get('id')
+          if not post_id:
+              raise SystemExit('Controllare Buffer prima di procedere')
+          ledger[day].update(status='sent_to_buffer',buffer_post_id=post_id,sent_at=local_now().isoformat())
+          save('Record Buffer acceptance of Reel')
+          PY
