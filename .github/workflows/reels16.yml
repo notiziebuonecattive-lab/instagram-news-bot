@@ -1,0 +1,129 @@
+name: Instagram - cinque Reel approvati 16s
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 18 21,24,28 12 *'
+      timezone: Europe/Rome
+    - cron: '37 18 4,7 1 *'
+      timezone: Europe/Rome
+permissions:
+  contents: write
+concurrency:
+  group: instagram-news-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'notiziebuonecattive-lab/instagram-news-bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Configure git and verify package
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, subprocess, zipfile, io
+          root=Path("reels/approvati16")
+          chunks=sorted(root.glob("*.b64"))
+          if chunks:
+              archive=b"".join(base64.b64decode(b"".join(p.read_bytes().split()),validate=True) for p in chunks)
+              if hashlib.sha256(archive).hexdigest()!="68593d11b75e0b3d75c92ea472243510c533cc3bd92ecbb1f539b5be3240a218":
+                  raise SystemExit("Pacchetto non integro")
+              with zipfile.ZipFile(io.BytesIO(archive)) as z:
+                  for name in ['Dyatlov','Ozono','Artico','Anticitera','Coralli']:
+                      for original,ext in [('Reel.mp4','.mp4'),('Didascalia_Reel.txt','.txt')]:
+                          path=root/(name+ext)
+                          with path.open('xb') as f:
+                              f.write(z.read(name+'/'+original))
+              for p in chunks:
+                  p.unlink()
+              subprocess.run(['git','add','-A','--',str(root)],check=True)
+              subprocess.run(['git','commit','-m','Install five approved 16s Reels and captions'],check=True)
+              subprocess.run(['git','push','origin','HEAD:main'],check=True)
+          PY
+      - name: Check media and channel manually or send scheduled Reel once
+        env:
+          ALLOW_PUBLISH: ${{ vars.ALLOW_PUBLISH }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,subprocess,hashlib,urllib.request
+          from pathlib import Path
+          from bot.publisher import _channel,_graphql,local_now
+          env=os.environ
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True).strip()
+          def record(path,message):
+              git('add',str(path))
+              git('commit','-m',message)
+              git('push','origin','HEAD:main')
+          def target():
+              token=env['BUFFER_API_KEY']
+              channel=_channel(token)
+              info=_graphql('query { channel(input: {id: '+json.dumps(channel)+'}) {id name service} }',token)['channel']
+              if info['service'].lower()!='instagram' or info['name'].lower().strip().lstrip('@')!='notiziebuonecattive':
+                  raise SystemExit('Verifica il nome del canale Instagram in Buffer')
+              print('Buffer conferma @notiziebuonecattive')
+              return token,channel
+          plan={'2026-12-21':'Dyatlov','2026-12-24':'Ozono','2026-12-28':'Artico','2027-01-04':'Anticitera','2027-01-07':'Coralli'}
+          hashes={'Anticitera.mp4': '8f446fc5cc16eb71af1c0c417781d7b42416f0a9e2b03b654eb96bf4da928c79', 'Anticitera.txt': '28f36dfe333655d8bdc327ae5739921d06788f1c1456834a9c610f45dd96f0db', 'Artico.mp4': '44ae6132ea3df5194370fbbdd22bf4f4b1473d1b97a1ceaed13e4c0bf94fc1bf', 'Artico.txt': 'df2e26fe47f4ec8a3837a97bb04fb5031c95f2a33840ada7b12027bb468abba1', 'Coralli.mp4': 'f9a45b7319a8a10487697e506f83545233733003978cfa30e8d4f7759998869e', 'Coralli.txt': '0c48c0658ea40fddd26f992ca42588f75427e4e8287ac2913cde924674dc8404', 'Dyatlov.mp4': 'fdd3fd4ebc21374f6cea0ae4f75547c50edbc418a37ebd7d3ee486ae911043df', 'Dyatlov.txt': 'af13d0d56ebd7a2cb39eb714994a72d4ad934530168764525164b12c5f038190', 'Ozono.mp4': '66885dfbeab5c9e7612e8e13d5f82e6eb3e83471b2f7c91994c4b4b84f3e0ebf', 'Ozono.txt': '2ae30587a2fa912f62da1bf0d1885538bc9e374126f56b10b30ee97ad97f9d6b'}
+          root=Path('reels/approvati16')
+          def verified(path):
+              data=path.read_bytes()
+              if hashlib.sha256(data).hexdigest()!=hashes[path.name]:
+                  raise SystemExit('File diverso da quello approvato')
+              return data
+          def media(name):
+              video=root/(name+'.mp4')
+              caption=verified(root/(name+'.txt')).decode().strip()
+              if not 0<len(caption)<=2200:
+                  raise SystemExit('Controlla didascalia')
+              expected=hashlib.sha256(verified(video)).hexdigest()
+              url='https://raw.githubusercontent.com/'+env['GITHUB_REPOSITORY']+'/'+git('rev-parse','HEAD')+'/'+str(video)
+              with urllib.request.urlopen(url,timeout=45) as f:
+                  if hashlib.sha256(f.read(26000000)).hexdigest()!=expected:
+                      raise SystemExit('Video pubblico diverso')
+              return caption,url,expected
+          if env.get('ALLOW_PUBLISH')!='true':
+              raise SystemExit('Pubblicazioni sospese')
+          if env['GITHUB_EVENT_NAME']=='workflow_dispatch':
+              target()
+              for date,name in plan.items():
+                  media(name)
+                  print(date,name,'verificato')
+              raise SystemExit(0)
+          if env['GITHUB_EVENT_NAME']!='schedule' or env['GITHUB_RUN_ATTEMPT']!='1':
+              raise SystemExit(0)
+          now=local_now()
+          day=str(now.date())
+          if day not in plan or (now.hour,now.minute)<(18,37):
+              raise SystemExit(0)
+          state=Path('data/reels.json')
+          ledger=json.loads(state.read_text()) if state.exists() else {}
+          if day in ledger or any(v['status']!='sent_to_buffer' for v in ledger.values()):
+              raise SystemExit('Reel già prenotato o invio da verificare')
+          caption,url,digest=media(plan[day])
+          if any(v['sha256']==digest for v in ledger.values()):
+              raise SystemExit('Reel già prenotato')
+          token,channel=target()
+          query=('mutation { createPost(input: {text: '+json.dumps(caption)+' channelId: '+json.dumps(channel)+
+                 ' schedulingType: automatic mode: shareNow metadata: {instagram: {type: reel shouldShareToFeed: true}} '+
+                 'assets: [{video: {url: '+json.dumps(url)+' metadata: {thumbnailOffset: 1000}}}]}) '+
+                 '{ ... on PostActionSuccess { post { id } } ... on MutationError { message } } }')
+          ledger[day]=dict(status='reserved',sha256=digest,reserved_at=now.isoformat())
+          def save(message):
+              state.write_text(json.dumps(ledger,indent=2)+'\n')
+              record(state,message+' '+day)
+          save('Reserve Reel')
+          result=_graphql(query,token)['createPost']
+          post_id=(result.get('post') or {}).get('id')
+          if not post_id:
+              raise SystemExit('Controllare Buffer prima di procedere')
+          ledger[day].update(status='sent_to_buffer',buffer_post_id=post_id,sent_at=local_now().isoformat())
+          save('Record Buffer acceptance of Reel')
+          PY
