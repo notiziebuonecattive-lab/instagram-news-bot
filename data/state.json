@@ -69,6 +69,11 @@
       "slot": "2026-12-18",
       "buffer_post_id": "6b251bc7897aab219c56367f",
       "sent_at": "2026-12-18T12:41:05.908603+01:00"
+    },
+    "010_buona_lince_iberica": {
+      "status": "reserved",
+      "reserved_at": "2026-12-22T18:56:15.663352+01:00",
+      "slot": "2026-12-22"
     }
   },
   "slots": {
@@ -81,6 +86,7 @@
     "2026-12-08": "006_curiosita_meccanismo_anticitera",
     "2026-12-11": "007_buona_recupero_ozono",
     "2026-12-15": "008_cattiva_ghiaccio_artico",
-    "2026-12-18": "009_curiosita_passo_dyatlov"
+    "2026-12-18": "009_curiosita_passo_dyatlov",
+    "2026-12-22": "010_buona_lince_iberica"
   }
 }
